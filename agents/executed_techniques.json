@@ -1,0 +1,26 @@
+{
+    "exercise_name": "Vietnam Security Assessment",
+    "total_executed_techniques": 5,
+    "executed_techniques": [
+        {
+            "technique_id": "T1053.005",
+            "technique_name": "Scheduled Task"
+        },
+        {
+            "technique_id": "T1059.001",
+            "technique_name": "PowerShell"
+        },
+        {
+            "technique_id": "T1083",
+            "technique_name": "File and Directory Discovery"
+        },
+        {
+            "technique_id": "T1110.001",
+            "technique_name": "Password Guessing"
+        },
+        {
+            "technique_id": "T1110.003",
+            "technique_name": "Password Spraying"
+        }
+    ]
+}

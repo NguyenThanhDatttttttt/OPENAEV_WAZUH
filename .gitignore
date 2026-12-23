@@ -1,0 +1,13 @@
+﻿.env
+.env.*
+__pycache__/
+*.pyc
+venv/
+.venv/
+logs/
+pre-log/
+reports/
+CoverageReports/
+MekoDataCTF/
+*.code-workspace
+AGENTS.md

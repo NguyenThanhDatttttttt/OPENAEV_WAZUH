@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | AI Security Agent{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4"><div><p class="eyebrow mb-1">SOC OVERVIEW</p><h1 class="h3 mb-0">Security Operations Dashboard</h1></div><span class="text-muted small">{{ reports|length }} report(s) loaded</span></div>
+<div class="row g-3 mb-4">
+  {% for label, value, color in [('Total Incidents', metrics.incident_count, 'primary'), ('Critical Risk', metrics.risk_distribution.get('Critical', 0), 'dark'), ('High Risk', metrics.risk_distribution.get('High', 0), 'danger'), ('Medium Risk', metrics.risk_distribution.get('Medium', 0), 'warning'), ('Low Risk', metrics.risk_distribution.get('Low', 0), 'success')] %}
+  <div class="col-sm-6 col-xl-3"><div class="card metric-card h-100 border-{{ color }}"><div class="card-body"><div class="metric-label">{{ label }}</div><div class="metric-value">{{ value }}</div></div></div></div>{% endfor %}
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-4"><section class="card dashboard-card h-100"><div class="card-header"><h2 class="h6 mb-0">Incident Distribution</h2></div><div class="card-body chart-box"><canvas id="riskChart"></canvas></div></section></div>
+  <div class="col-lg-4"><section class="card dashboard-card h-100"><div class="card-header"><h2 class="h6 mb-0">Top Hosts</h2></div><div class="card-body chart-box"><canvas id="hostChart"></canvas></div></section></div>
+  <div class="col-lg-4"><section class="card dashboard-card h-100"><div class="card-header"><h2 class="h6 mb-0">Most Common Processes</h2></div><div class="card-body chart-box"><canvas id="processChart"></canvas></div></section></div>
+  <div class="col-12"><section class="card dashboard-card"><div class="card-header"><h2 class="h6 mb-0">Incident Timeline</h2></div><div class="card-body chart-box timeline-chart"><canvas id="timelineChart"></canvas></div></section></div>
+</div>
+<section class="card dashboard-card"><div class="card-header d-flex justify-content-between"><h2 class="h6 mb-0">Recent Incidents</h2><a href="{{ url_for('incidents') }}" class="small">View all</a></div>{% include "_incident_table.html" %}</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const metrics = {{ metrics|tojson }};
+const palette = {Low:'#22c55e', Medium:'#f59e0b', High:'#ef4444'};
+const compact = (items) => ({labels: items.map(x => x.value), values: items.map(x => x.count)});
+const hosts = compact(metrics.top_affected_hosts), processes = compact(metrics.most_common_processes);
+const blankPlugin = {id:'empty', afterDraw(chart) { if (!chart.data.labels.length) { const c=chart.ctx; c.save(); c.textAlign='center'; c.fillStyle='#6b7280'; c.fillText('No report data', chart.width/2, chart.height/2); c.restore(); } }};
+new Chart(document.getElementById('riskChart'), {type:'doughnut', data:{labels:Object.keys(metrics.risk_distribution), datasets:[{data:Object.values(metrics.risk_distribution), backgroundColor:Object.keys(metrics.risk_distribution).map(x => palette[x] || '#64748b'), borderWidth:0}]}, options:{plugins:{legend:{position:'bottom'}}}, plugins:[blankPlugin]});
+for (const [id, data] of [['hostChart', hosts], ['processChart', processes]]) new Chart(document.getElementById(id), {type:'bar', data:{labels:data.labels, datasets:[{data:data.values, backgroundColor:'#38bdf8', borderRadius:5}]}, options:{indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true,ticks:{precision:0}}}}, plugins:[blankPlugin]});
+new Chart(document.getElementById('timelineChart'), {type:'line', data:{labels:metrics.incident_timeline.map(x=>x.date), datasets:[{label:'Incidents', data:metrics.incident_timeline.map(x=>x.count), borderColor:'#38bdf8', backgroundColor:'rgba(56,189,248,.15)', fill:true, tension:.35}]}, options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,ticks:{precision:0}}}}, plugins:[blankPlugin]});
+</script>
+{% endblock %}

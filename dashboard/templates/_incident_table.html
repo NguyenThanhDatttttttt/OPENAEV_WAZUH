@@ -1,0 +1,17 @@
+<div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light"><tr><th>Incident ID</th><th>Hostname</th><th>Severity</th><th>Risk Score</th><th>Generated Time</th></tr></thead>
+    <tbody>
+    {% for report in reports %}
+      {% set level = report|risk_level %}
+      <tr class="clickable-row" onclick="window.location='{{ url_for('incident_detail', incident_id=report.incident_id) }}'">
+        <td class="fw-semibold">{{ report.incident_id }}</td><td>{{ report.hostname or '—' }}</td>
+        <td><span class="badge text-bg-{{ 'danger' if level|lower == 'high' else 'warning' if level|lower == 'medium' else 'success' if level|lower == 'low' else 'secondary' }}">{{ level }}</span></td>
+        <td>{{ report|risk_score }}</td><td>{{ report|generated_time }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="text-center text-muted py-4">No JSON reports found in the reports directory.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
